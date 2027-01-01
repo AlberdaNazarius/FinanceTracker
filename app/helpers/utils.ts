@@ -1,40 +1,44 @@
-import {clsx, type ClassValue} from "clsx"
-import {twMerge} from "tailwind-merge"
-import {DEFAULT_CURRENCY} from "@/helpers/constants";
-import {BudgetSummary} from "@/types/budget-summary";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+import { DEFAULT_CURRENCY } from "@/helpers/constants";
+import { BudgetSummary } from "@/types/budget-summary";
 import { DateRange } from "@/enum/date-range";
 
 export const formatDate = (dateString: Date | null): string => {
-  if (!dateString) return 'Unknown';
+  if (!dateString) return "Unknown";
 
   const date = new Date(dateString);
 
   if (isNaN(date.getTime())) {
-    return 'Invalid Date';
+    return "Invalid Date";
   }
 
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
   }).format(date);
-}
+};
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
-export const formatMoney = (amount: number | null | undefined, code: string | null | undefined) => {
-  if (!amount && amount !== 0) return 'N/A';
+export const formatMoney = (
+  amount: number | null | undefined,
+  code: string | null | undefined,
+  showKopeck: boolean = true,
+) => {
+  if (!amount && amount !== 0) return "N/A";
 
   return new Intl.NumberFormat("en", {
     style: "currency",
     currency: code ?? DEFAULT_CURRENCY.code,
     currencyDisplay: "narrowSymbol",
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2
+    maximumFractionDigits: showKopeck ? 2 : 0,
+    minimumFractionDigits: showKopeck ? 2 : 0,
   }).format(amount);
-}
+};
 
 export const getCurrencySymbol = (currencyCode: string | undefined) => {
   const code = currencyCode ?? DEFAULT_CURRENCY.code;
@@ -44,11 +48,11 @@ export const getCurrencySymbol = (currencyCode: string | undefined) => {
     currency: code,
     currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 0,
-    maximumFractionDigits: 0
+    maximumFractionDigits: 0,
   }).formatToParts(0);
-  const symbolPart = parts.find(part => part.type === "currency");
+  const symbolPart = parts.find((part) => part.type === "currency");
   return symbolPart ? symbolPart.value : code;
-}
+};
 
 const toDateInput = (date: Date): string => {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -83,7 +87,7 @@ export const dateInputToTimestamp = (value: string): Date => {
     now.getHours(),
     now.getMinutes(),
     now.getSeconds(),
-    now.getMilliseconds()
+    now.getMilliseconds(),
   );
 };
 
@@ -92,8 +96,7 @@ export function calculateBudgetTotals(budgets: BudgetSummary[]) {
   const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0);
   const totalRemaining = budgets.reduce((sum, b) => sum + b.remaining, 0);
 
-  const overallPercentage =
-    totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
+  const overallPercentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
 
   const isOverBudget = totalSpent > totalBudget;
 
@@ -102,21 +105,13 @@ export function calculateBudgetTotals(budgets: BudgetSummary[]) {
     totalSpent,
     totalRemaining,
     overallPercentage,
-    isOverBudget
+    isOverBudget,
   };
 }
 
 export const getDateRange = (range: DateRange): Date | null => {
   const now = new Date();
-  const today = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    23,
-    59,
-    59,
-    999
-  );
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
   switch (range) {
     case DateRange.WEEK: {
@@ -126,15 +121,7 @@ export const getDateRange = (range: DateRange): Date | null => {
       return start;
     }
     case DateRange.MONTH: {
-      return new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        1,
-        0,
-        0,
-        0,
-        0
-      );
+      return new Date(today.getFullYear(), today.getMonth(), 1, 0, 0, 0, 0);
     }
     case DateRange.ALL:
       return null;

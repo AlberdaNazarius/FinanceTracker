@@ -46,7 +46,15 @@ export const transferSchema = yup.object({
   fee_amount: yup
     .number()
     .typeError("Fee must be a number")
-    .min(0, "Fee cannot be negative"),
+    .min(0, "Fee cannot be negative")
+    .test(
+      "fee-below-sent",
+      "Fee must be less than the amount sent",
+      function (value) {
+        const sent = Number(this.parent.from_amount);
+        return !value || !(sent > 0) || value < sent;
+      }
+    ),
   description: yup.string().optional(),
   transfer_date: yup
     .date()

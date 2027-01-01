@@ -26,14 +26,7 @@ type Props = {
   approximate?: boolean;
 };
 
-const PeriodSummary = ({
-  range,
-  onRangeChange,
-  income,
-  expense,
-  currency,
-  approximate,
-}: Props) => (
+const PeriodSummary = ({ range, onRangeChange, income, expense, currency, approximate }: Props) => (
   <div className="flex items-center justify-between gap-3">
     <Select value={range} onValueChange={(value) => onRangeChange(value as DateRange)}>
       <SelectTrigger className="cursor-pointer gap-1 border-0 bg-transparent px-0 text-base font-bold text-foreground shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent">
@@ -52,12 +45,12 @@ const PeriodSummary = ({
       <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
         <ArrowUpRight className="h-3.5 w-3.5" />
         {approximate && "~"}
-        {formatMoney(income, currency)}
+        {formatMoney(income, currency, false)}
       </span>
       <span className="flex items-center gap-1 text-red-600 dark:text-red-400">
         <ArrowDownLeft className="h-3.5 w-3.5" />
         {approximate && "~"}
-        {formatMoney(expense, currency)}
+        {formatMoney(expense, currency, false)}
       </span>
     </div>
   </div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogTrigger, DialogContent, DialogClose, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -161,11 +162,10 @@ const AddBudgetDialog: React.FC<Props> = ({ budget, open: controlledOpen, onOpen
 
               <div className="space-y-2">
                 <Label htmlFor="periodStart">Period Start</Label>
-                <Input
+                <DateInput
                   id="periodStart"
-                  type="date"
                   value={values.periodStart}
-                  onChange={handleChange}
+                  onValueChange={(val) => setFieldValue("periodStart", val)}
                 />
                 {touched.periodStart && errors.periodStart && (
                   <p className="text-sm text-red-500 mt-1">{errors.periodStart}</p>
@@ -174,11 +174,10 @@ const AddBudgetDialog: React.FC<Props> = ({ budget, open: controlledOpen, onOpen
 
               <div className="space-y-2">
                 <Label htmlFor="periodEnd">Period End</Label>
-                <Input
+                <DateInput
                   id="periodEnd"
-                  type="date"
                   value={values.periodEnd}
-                  onChange={handleChange}
+                  onValueChange={(val) => setFieldValue("periodEnd", val)}
                 />
                 {touched.periodEnd && errors.periodEnd && (
                   <p className="text-sm text-red-500 mt-1">{errors.periodEnd}</p>

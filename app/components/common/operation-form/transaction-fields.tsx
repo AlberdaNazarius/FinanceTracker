@@ -3,6 +3,7 @@
 import React from "react"
 import {FormikProps} from "formik"
 import {Input} from "@/components/ui/input"
+import {DateInput} from "@/components/ui/date-input"
 import {Label} from "@/components/ui/label"
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
 import {MoneyLocation} from "@/types/money-location"
@@ -33,7 +34,7 @@ const TransactionFields: React.FC<Props> = ({
   return (
     <>
       <div className="flex flex-col sm:flex-row gap-4">
-        <div className="space-y-2 flex-1">
+        <div className="min-w-0 flex-1 space-y-2">
           <Label htmlFor="amount">Amount</Label>
           <div className="relative">
             <Input
@@ -54,7 +55,7 @@ const TransactionFields: React.FC<Props> = ({
           )}
         </div>
 
-        <div className="space-y-2 flex-1">
+        <div className="min-w-0 flex-1 space-y-2">
           <Label>Location</Label>
           <Select
             name="location_id"
@@ -71,9 +72,9 @@ const TransactionFields: React.FC<Props> = ({
                   value={location.id}
                   className="cursor-pointer"
                 >
-                  <span>{location.icon}</span>
-                  {location.name}
-                  <span className="text-muted-foreground">
+                  <span className="shrink-0">{location.icon}</span>
+                  <span className="min-w-0 truncate">{location.name}</span>
+                  <span className="shrink-0 text-muted-foreground">
                     {getCurrencySymbol(location.currency?.code)}
                   </span>
                 </SelectItem>
@@ -154,11 +155,10 @@ const TransactionFields: React.FC<Props> = ({
 
       <div className="space-y-2">
         <Label htmlFor="transaction_date">Date</Label>
-        <Input
+        <DateInput
           id="transaction_date"
-          type="date"
           value={values.transaction_date}
-          onChange={handleChange}
+          onValueChange={(val) => setFieldValue("transaction_date", val)}
         />
       </div>
     </>

@@ -10,12 +10,20 @@ export type TransactionFormValues = {
   tags: string[];
 }
 
+/**
+ * auto: follows the amounts; manual: typed by the user;
+ * stored: loaded from a saved transfer, kept until the amounts change.
+ */
+export type FeeMode = "auto" | "manual" | "stored";
+
 export type TransferFormValues = {
   from_location_id: string | null;
   to_location_id: string | null;
+  /** Total that leaves the source, fee included. */
   from_amount: number | string;
   to_amount: number | string;
   fee_amount: number | string;
+  fee_mode: FeeMode;
   description: string;
   transfer_date: string;
 }

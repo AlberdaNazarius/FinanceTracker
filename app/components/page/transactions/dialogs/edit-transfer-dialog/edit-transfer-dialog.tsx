@@ -13,6 +13,7 @@ import TransferFields from "@/components/common/operation-form/transfer-fields"
 import {transferSchema} from "@/components/common/operation-form/schema"
 import {TransferFormValues} from "@/components/common/operation-form/types"
 import {dateInputToTimestamp, normalizeDateToInput} from "@/helpers/utils"
+import {splitSent, totalSent} from "@/helpers/transfer"
 import {toast} from "@/store/toast-store"
 
 type Props = {
@@ -43,9 +44,10 @@ const EditTransferDialog: React.FC<Props> = ({transfer, onSuccess}) => {
   const formInitState: TransferFormValues = {
     from_location_id: transfer?.from_location?.id ?? null,
     to_location_id: transfer?.to_location?.id ?? null,
-    from_amount: transfer?.from_amount ?? 0,
+    from_amount: totalSent(transfer?.from_amount ?? 0, transfer?.fee_amount ?? 0),
     to_amount: transfer?.to_amount ?? 0,
     fee_amount: transfer?.fee_amount ?? 0,
+    fee_mode: "stored",
     description: transfer?.description ?? "",
     transfer_date: normalizeDateToInput(transfer?.transfer_date),
   };
@@ -56,9 +58,8 @@ const EditTransferDialog: React.FC<Props> = ({transfer, onSuccess}) => {
     const payload: RequestTransfer = {
       from_location_id: values.from_location_id!,
       to_location_id: values.to_location_id!,
-      from_amount: Number(values.from_amount),
+      ...splitSent(values.from_amount, values.fee_amount),
       to_amount: Number(values.to_amount),
-      fee_amount: Number(values.fee_amount) || 0,
       description: values.description || undefined,
       transfer_date:
         values.transfer_date === normalizeDateToInput(transfer?.transfer_date)

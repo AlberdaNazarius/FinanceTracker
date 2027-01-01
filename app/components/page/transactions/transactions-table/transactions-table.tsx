@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { cn, formatDate, formatMoney } from "@/helpers/utils";
+import { totalSent } from "@/helpers/transfer";
 import { TransactionService } from "@/service/client/transaction.service";
 import { TransferService } from "@/service/client/transfer.service";
 import { TransactionType } from "@/enum/transaction-type";
@@ -33,7 +34,7 @@ const TransactionRow = ({ transaction }: { transaction: ResponseTransaction }) =
     : "text-red-600 dark:text-red-400";
   const amount = `${isIncome ? "+" : "-"}${formatMoney(
     transaction?.amount,
-    transaction?.currency?.code
+    transaction?.currency?.code,
   )}`;
 
   return (
@@ -47,7 +48,7 @@ const TransactionRow = ({ transaction }: { transaction: ResponseTransaction }) =
                 "mt-0.5 p-1 rounded-full shrink-0",
                 isIncome
                   ? "bg-emerald-100 dark:bg-emerald-900/30"
-                  : "bg-red-100 dark:bg-red-900/30"
+                  : "bg-red-100 dark:bg-red-900/30",
               )}
             >
               {isIncome ? (
@@ -87,9 +88,7 @@ const TransactionRow = ({ transaction }: { transaction: ResponseTransaction }) =
       {/* Desktop */}
       <div className="hidden sm:grid sm:grid-cols-12 sm:col-span-12 gap-4 w-full">
         <div className="sm:col-span-5 min-w-0">
-          <div className="font-semibold truncate">
-            {transaction?.description ?? "N/A"}
-          </div>
+          <div className="font-semibold truncate">{transaction?.description ?? "N/A"}</div>
           {transaction?.location && (
             <div className="text-xs text-muted-foreground truncate">
               {transaction.location.icon} {transaction.location.name}
@@ -125,9 +124,7 @@ const TransactionRow = ({ transaction }: { transaction: ResponseTransaction }) =
           {formatDate(transaction?.transaction_date)}
         </div>
 
-        <div className={cn("sm:col-span-2 sm:text-right font-semibold", amountClass)}>
-          {amount}
-        </div>
+        <div className={cn("sm:col-span-2 sm:text-right font-semibold", amountClass)}>{amount}</div>
       </div>
     </>
   );
@@ -139,7 +136,10 @@ const TransferRow = ({ transfer }: { transfer: ResponseTransfer }) => {
   const crossCurrency = fromCode !== toCode;
 
   const route = `${transfer?.from_location?.name ?? "?"} → ${transfer?.to_location?.name ?? "?"}`;
-  const sent = formatMoney(transfer?.from_amount, fromCode);
+  const sent = formatMoney(
+    totalSent(transfer?.from_amount ?? 0, transfer?.fee_amount ?? 0),
+    fromCode,
+  );
   const received = formatMoney(transfer?.to_amount, toCode);
   const fee = transfer?.fee_amount > 0 ? formatMoney(transfer.fee_amount, fromCode) : null;
 
@@ -161,10 +161,8 @@ const TransferRow = ({ transfer }: { transfer: ResponseTransfer }) => {
           </div>
           <div className="text-right shrink-0">
             <div className="font-semibold text-base text-foreground">{sent}</div>
-            {crossCurrency && (
-              <div className="text-xs text-muted-foreground">→ {received}</div>
-            )}
-            {fee && <div className="text-xs text-danger">fee {fee}</div>}
+            {(crossCurrency || fee) && <div className="text-xs text-muted-foreground">→ {received}</div>}
+            {fee && <div className="text-xs text-danger">incl. fee {fee}</div>}
           </div>
         </div>
       </div>
@@ -174,9 +172,7 @@ const TransferRow = ({ transfer }: { transfer: ResponseTransfer }) => {
         <div className="sm:col-span-5 min-w-0">
           <div className="font-semibold truncate">{route}</div>
           {transfer?.description && (
-            <div className="text-xs text-muted-foreground truncate">
-              {transfer.description}
-            </div>
+            <div className="text-xs text-muted-foreground truncate">{transfer.description}</div>
           )}
         </div>
 
@@ -193,10 +189,8 @@ const TransferRow = ({ transfer }: { transfer: ResponseTransfer }) => {
 
         <div className="sm:col-span-2 sm:text-right">
           <div className="font-semibold text-foreground">{sent}</div>
-          {crossCurrency && (
-            <div className="text-xs text-muted-foreground">→ {received}</div>
-          )}
-          {fee && <div className="text-xs text-danger">fee {fee}</div>}
+          {(crossCurrency || fee) && <div className="text-xs text-muted-foreground">→ {received}</div>}
+          {fee && <div className="text-xs text-danger">incl. fee {fee}</div>}
         </div>
       </div>
     </>
@@ -230,7 +224,7 @@ const TransactionTable = ({ operations, refetch }: TransactionTableProps) => {
         toast.error("Failed to delete");
       }
     },
-    [refetch]
+    [refetch],
   );
 
   return (
@@ -276,7 +270,7 @@ const TransactionTable = ({ operations, refetch }: TransactionTableProps) => {
                         <div className="text-xs font-semibold text-muted-foreground mb-1.5">
                           Description
                         </div>
-                        <div className="text-sm text-foreground">{description}</div>
+                        <div className="text-sm text-foreground wrap-break-word">{description}</div>
                       </div>
                     )}
 
@@ -287,10 +281,7 @@ const TransactionTable = ({ operations, refetch }: TransactionTableProps) => {
                           onSuccess={refetch}
                         />
                       ) : (
-                        <EditTransferDialog
-                          transfer={operation.transfer}
-                          onSuccess={refetch}
-                        />
+                        <EditTransferDialog transfer={operation.transfer} onSuccess={refetch} />
                       )}
                       <button
                         onClick={() => handleDelete(operation)}
@@ -306,9 +297,7 @@ const TransactionTable = ({ operations, refetch }: TransactionTableProps) => {
             );
           })
         ) : (
-          <div className="px-4 py-8 text-center text-muted-foreground">
-            No transactions found
-          </div>
+          <div className="px-4 py-8 text-center text-muted-foreground">No transactions found</div>
         )}
       </Accordion>
     </div>
