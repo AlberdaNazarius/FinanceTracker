@@ -36,6 +36,7 @@ import {
   TransferFormValues,
 } from "@/components/common/operation-form/types";
 import { dateInputToTimestamp } from "@/helpers/utils";
+import { splitSent } from "@/helpers/transfer";
 import { toast } from "@/store/toast-store";
 
 type Props = {
@@ -101,6 +102,7 @@ const AddTransactionDialog: React.FC<Props> = ({
     from_amount: "",
     to_amount: "",
     fee_amount: "",
+    fee_mode: "auto",
     description: "",
     transfer_date: today(),
   };
@@ -134,9 +136,8 @@ const AddTransactionDialog: React.FC<Props> = ({
     const payload: RequestTransfer = {
       from_location_id: values.from_location_id!,
       to_location_id: values.to_location_id!,
-      from_amount: Number(values.from_amount),
+      ...splitSent(values.from_amount, values.fee_amount),
       to_amount: Number(values.to_amount),
-      fee_amount: Number(values.fee_amount) || 0,
       description: values.description || undefined,
       transfer_date: dateInputToTimestamp(values.transfer_date),
     };

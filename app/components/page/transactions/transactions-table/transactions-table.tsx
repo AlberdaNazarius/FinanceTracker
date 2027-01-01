@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { cn, formatDate, formatMoney } from "@/helpers/utils";
+import { totalSent } from "@/helpers/transfer";
 import { TransactionService } from "@/service/client/transaction.service";
 import { TransferService } from "@/service/client/transfer.service";
 import { TransactionType } from "@/enum/transaction-type";
@@ -135,7 +136,10 @@ const TransferRow = ({ transfer }: { transfer: ResponseTransfer }) => {
   const crossCurrency = fromCode !== toCode;
 
   const route = `${transfer?.from_location?.name ?? "?"} → ${transfer?.to_location?.name ?? "?"}`;
-  const sent = formatMoney(transfer?.from_amount, fromCode);
+  const sent = formatMoney(
+    totalSent(transfer?.from_amount ?? 0, transfer?.fee_amount ?? 0),
+    fromCode,
+  );
   const received = formatMoney(transfer?.to_amount, toCode);
   const fee = transfer?.fee_amount > 0 ? formatMoney(transfer.fee_amount, fromCode) : null;
 
@@ -157,8 +161,8 @@ const TransferRow = ({ transfer }: { transfer: ResponseTransfer }) => {
           </div>
           <div className="text-right shrink-0">
             <div className="font-semibold text-base text-foreground">{sent}</div>
-            {crossCurrency && <div className="text-xs text-muted-foreground">→ {received}</div>}
-            {fee && <div className="text-xs text-danger">fee {fee}</div>}
+            {(crossCurrency || fee) && <div className="text-xs text-muted-foreground">→ {received}</div>}
+            {fee && <div className="text-xs text-danger">incl. fee {fee}</div>}
           </div>
         </div>
       </div>
@@ -185,8 +189,8 @@ const TransferRow = ({ transfer }: { transfer: ResponseTransfer }) => {
 
         <div className="sm:col-span-2 sm:text-right">
           <div className="font-semibold text-foreground">{sent}</div>
-          {crossCurrency && <div className="text-xs text-muted-foreground">→ {received}</div>}
-          {fee && <div className="text-xs text-danger">fee {fee}</div>}
+          {(crossCurrency || fee) && <div className="text-xs text-muted-foreground">→ {received}</div>}
+          {fee && <div className="text-xs text-danger">incl. fee {fee}</div>}
         </div>
       </div>
     </>
