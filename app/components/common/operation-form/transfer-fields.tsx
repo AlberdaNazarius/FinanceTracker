@@ -23,9 +23,9 @@ const LocationOptions: React.FC<{locations: MoneyLocation[]}> = ({locations}) =>
   <>
     {locations.map((location) => (
       <SelectItem key={location.id} value={location.id} className="cursor-pointer">
-        <span>{location.icon}</span>
-        {location.name}
-        <span className="text-muted-foreground">
+        <span className="shrink-0">{location.icon}</span>
+        <span className="min-w-0 truncate">{location.name}</span>
+        <span className="shrink-0 text-muted-foreground">
           {getCurrencySymbol(location.currency?.code)}
         </span>
       </SelectItem>
@@ -128,8 +128,8 @@ const TransferFields: React.FC<Props> = ({form, locations}) => {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-        <div className="space-y-2 flex-1">
+      <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+        <div className="min-w-0 flex-1 space-y-2">
           <Label>From</Label>
           <Select
             name="from_location_id"
@@ -150,9 +150,9 @@ const TransferFields: React.FC<Props> = ({form, locations}) => {
           )}
         </div>
 
-        <ArrowRight className="hidden sm:block h-4 w-4 shrink-0 mb-3 text-muted-foreground" />
+        <ArrowRight className="hidden sm:block h-4 w-4 shrink-0 mt-8 text-muted-foreground" />
 
-        <div className="space-y-2 flex-1">
+        <div className="min-w-0 flex-1 space-y-2">
           <Label>To</Label>
           <Select
             name="to_location_id"
@@ -175,7 +175,7 @@ const TransferFields: React.FC<Props> = ({form, locations}) => {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4">
-        <div className="space-y-2 flex-1">
+        <div className="min-w-0 flex-1 space-y-2">
           <Label htmlFor="from_amount">Amount sent</Label>
           <div className="relative">
             <Input
@@ -197,7 +197,7 @@ const TransferFields: React.FC<Props> = ({form, locations}) => {
         </div>
 
         {fromCode && toCode && (
-          <div className="space-y-2 flex-1">
+          <div className="min-w-0 flex-1 space-y-2">
             <Label htmlFor="to_amount">Amount received</Label>
             <div className="relative">
               <Input
