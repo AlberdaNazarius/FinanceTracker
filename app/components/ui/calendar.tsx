@@ -36,9 +36,10 @@ function Calendar({
         day: "group size-9 p-0 text-center",
         day_button: cn(
           "focus-visible:ring-ring/50 hover:bg-accent hover:text-accent-foreground size-9 cursor-pointer rounded-full text-sm transition-colors outline-none focus-visible:ring-[3px]",
-          "group-data-[outside=true]:text-muted-foreground group-data-[outside=true]:opacity-60",
-          "group-data-[today=true]:text-primary dark:group-data-[today=true]:text-accent-foreground group-data-[today=true]:font-bold",
-          "group-data-[selected=true]:bg-primary group-data-[selected=true]:text-primary-foreground dark:group-data-[selected=true]:text-primary-foreground group-data-[selected=true]:opacity-100",
+          // Selected wins over today/outside, so those only apply when unselected.
+          "group-[[data-outside]:not([data-selected])]:text-muted-foreground group-[[data-outside]:not([data-selected])]:opacity-60",
+          "group-data-[today=true]:font-bold group-[[data-today]:not([data-selected])]:text-primary dark:group-[[data-today]:not([data-selected])]:text-accent-foreground",
+          "group-data-[selected=true]:bg-primary group-data-[selected=true]:text-primary-foreground",
           "disabled:pointer-events-none disabled:opacity-50"
         ),
         ...classNames,
