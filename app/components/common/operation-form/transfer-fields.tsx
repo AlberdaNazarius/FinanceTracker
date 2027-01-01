@@ -4,6 +4,7 @@ import React, {useEffect} from "react"
 import {FormikProps} from "formik"
 import {ArrowRight} from "lucide-react"
 import {Input} from "@/components/ui/input"
+import {DateInput} from "@/components/ui/date-input"
 import {Label} from "@/components/ui/label"
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
 import {MoneyLocation} from "@/types/money-location"
@@ -193,11 +194,10 @@ const TransferFields: React.FC<Props> = ({form, locations}) => {
 
       <div className="space-y-2">
         <Label htmlFor="transfer_date">Date</Label>
-        <Input
+        <DateInput
           id="transfer_date"
-          type="date"
           value={values.transfer_date}
-          onChange={handleChange}
+          onValueChange={(val) => setFieldValue("transfer_date", val)}
         />
       </div>
     </>

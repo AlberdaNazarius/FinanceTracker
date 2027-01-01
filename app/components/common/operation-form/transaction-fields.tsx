@@ -3,6 +3,7 @@
 import React from "react"
 import {FormikProps} from "formik"
 import {Input} from "@/components/ui/input"
+import {DateInput} from "@/components/ui/date-input"
 import {Label} from "@/components/ui/label"
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
 import {MoneyLocation} from "@/types/money-location"
@@ -154,11 +155,10 @@ const TransactionFields: React.FC<Props> = ({
 
       <div className="space-y-2">
         <Label htmlFor="transaction_date">Date</Label>
-        <Input
+        <DateInput
           id="transaction_date"
-          type="date"
           value={values.transaction_date}
-          onChange={handleChange}
+          onValueChange={(val) => setFieldValue("transaction_date", val)}
         />
       </div>
     </>
